@@ -1,0 +1,22 @@
+lex.c: In function ‘lex_file’:
+lex.c:21:40: error: implicit declaration of function ‘ccm_setloc’ [-Wimplicit-function-declaration]
+   21 |         Token *t=ntok(); t->line=line; ccm_setloc(g_src,line);
+      |                                        ^~~~~~~~~~
+lex.c:48:68: error: request for member ‘txt’ in something not a structure or union
+   48 |             t->k=T_CHARLIT; t->ival=v; memcpy(((unsigned long*)t+0)->txt,t->txt,0);
+      |                                                                    ^~
+lex.c:52:15: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+   52 |               for(;i<8;i++) tmp[i]=0; tmp[8]=0; t->txt=xs(tmp); t->ival=v; }
+      |               ^~~
+lex.c:52:39: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+   52 |               for(;i<8;i++) tmp[i]=0; tmp[8]=0; t->txt=xs(tmp); t->ival=v; }
+      |                                       ^~~
+In file included from lex.c:1:
+ccm.h: At top level:
+ccm.h:64:12: warning: ‘isfl’ defined but not used [-Wunused-function]
+   64 | static int isfl(Type *t){ return t && (t->k==TK_FLOAT||t->k==TK_DOUBLE); }
+      |            ^~~~
+ccm.h:63:12: warning: ‘iscmp’ defined but not used [-Wunused-function]
+   63 | static int iscmp(BO o){ return o>=O_EQ && o<=O_GE; }
+      |            ^~~~~
+make: *** [Makefile:17: lex.o] Error 1

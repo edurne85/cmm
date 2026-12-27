@@ -1,0 +1,1 @@
+cc -O2 -g -std=c99 -Wall -Wextra -Wno-unused-parameter -c lex.c -o lex.o
