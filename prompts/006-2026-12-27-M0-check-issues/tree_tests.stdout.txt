@@ -1,0 +1,21 @@
+tests/
+├── cli
+│   ├── help
+│   │   ├── expect.contains
+│   │   └── flags
+│   ├── no-input
+│   │   ├── exit
+│   │   ├── expect
+│   │   ├── expect.err.contains
+│   │   └── flags
+│   ├── unknown-option
+│   │   ├── exit
+│   │   ├── expect.err.contains
+│   │   └── flags
+│   └── version
+│       ├── expect.contains
+│       └── flags
+└── harness
+    └── run.sh
+
+7 directories, 12 files
