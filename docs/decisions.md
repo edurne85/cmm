@@ -135,6 +135,10 @@ M1 alongside the first real diagnostic.
 `0` success · `1` compilation failed (diagnostics emitted) · `2` usage error ·
 `3` internal error. Used by the harness and by any future driver script.
 
+## D17 — retired
+Never assigned. The number is retired rather than reused, per the ID-stability
+rule established at M1.
+
 ## D18 — Golden test acceptance
 **Status:** Accepted (2026-12-27)
 
@@ -154,14 +158,74 @@ git-ignored and regenerated, not hand-edited.
 `.c--` is the conventional extension for C-- source. The compiler does not
 enforce it.
 
+## D21 — Integer promotions (closes O1)
+**Status:** Accepted (2026-12-27)
+
+C-exact: operands of rank below `int` promote to `int` (32 bits on this target)
+before arithmetic, and results are truncated on store. Measured on the 6502 at
+M8; reconsider only with data.
+
+## D22 — `else if` spelling (closes O2)
+**Status:** Accepted (2026-12-27)
+
+Only the standard `else if` spelling is accepted in v1. `elseif` is not a
+keyword; if it is ever wanted it is a lexer alias, not a new construct.
+
+## D23 — Numeric literal syntax
+**Status:** Accepted (2026-12-27)
+
+- Integer literals are decimal only. Leading zeros are decimal: `010` is 10, not
+  octal. This is a deliberate divergence from C.
+- `0x`/`0X` prefixes are diagnosed (E0009), not parsed; the whole run is
+  consumed so the error is reported once.
+- No suffixes in v1.
+- Values are parsed to 64 bits; a literal that does not fit is diagnosed (E0007).
+
+## D24 — Character and string literals
+**Status:** Accepted (2026-12-27)
+
+- Both must close on the same line; a newline inside is E0004/E0005.
+- `''` is E0003 (empty character constant).
+- Multi-character character constants are not diagnosed by the lexer; value-range
+  checking is M4.
+- Escape sequences are shared between character and string literals.
+
+## D25 — Escape sequences
+**Status:** Accepted (2026-12-27)
+
+Supported: `\\ \' \" \n \t \r \0` and `\x` followed by **one or two** hex digits.
+This bounds C's unbounded greedy `\x` rule; `\x414` lexes as `\x41` then `4`.
+An unrecognized escape is E0006 and recovery consumes only the backslash, so the
+following character is lexed normally.
+
+## D26 — Comments
+**Status:** Accepted (2026-12-27)
+
+`//` and non-nesting `/* */`. An unterminated block comment is E0008 and consumes
+to end of file.
+
+## D27 — Diagnostic rendering and notes
+**Status:** Accepted (2026-12-27)
+
+`path:line:col: severity ID: message`; location-less diagnostics omit the prefix.
+Notes carry no ID. Every diagnostic in the catalogue has a test that asserts its
+ID.
+
+## D28 — Byte-based columns; non-ASCII outside literals
+**Status:** Accepted (2026-12-27)
+
+Columns count bytes, not UTF-8 code points. Bytes ≥ 0x80 are opaque inside
+literals and comments but are **not** identifier characters outside them; they
+produce E0002.
+
 ---
 
 ## Open questions
 
 | ID | Question | Recommendation |
 |----|----------|----------------|
-| O1 | Integer promotion policy for `char`/`short` arithmetic. With `int` = 32 bits, strict C promotion makes every `char` operation 32-bit. | Follow C promotion rules exactly; measure on the 6502 at M8 and reconsider only with data. |
-| O2 | Spelling of `elseif`. The brief wrote `elseif`; C writes `else if`. | Accept `else if` only in v1; add `elseif` as a keyword alias later if wanted. |
+| ~~O1~~ | *Closed by `D21`.* Integer promotion policy for `char`/`short` arithmetic. With `int` = 32 bits, strict C promotion makes every `char` operation 32-bit. | Follow C promotion rules exactly; measure on the 6502 at M8 and reconsider only with data. |
+| ~~O2~~ | *Closed by `D22`.* Spelling of `elseif`. The brief wrote `elseif`; C writes `else if`. | Accept `else if` only in v1; add `elseif` as a keyword alias later if wanted. |
 | O3 | `sizeof`, conditional operator `?:`, comma operator. | Deferred; `?:` is trivial and may be pulled forward if a test needs it. |
 | O4 | `unsigned` types. | Deferred (all types signed in v1, per D3). |
 | O5 | Function pointers, arrays of pointers, pointer-to-pointer. | Deferred; the IR must not make this hard. |

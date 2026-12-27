@@ -1,3 +1,4 @@
 usage: cc--
 --version
 --stages
+--dump-tokens

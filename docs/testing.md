@@ -9,6 +9,13 @@
    reviewed like any other change (D18).
 4. A test that is skipped must say why in a `skip` file.
 
+## `@CASE@`
+
+Inside a case's `flags` file, `@CASE@` expands to the case directory relative to
+the repo root (e.g. `tokens/empty`). Use it to reference a case's own `input.c--`
+without hard-coding a path. Substitution happens in `flags` only, not in `expect`
+files.
+
 ## Categories
 
 | Directory | Owns | Created |
@@ -43,4 +50,3 @@ make accept                # regenerate golden files, then review
 E2e cases require a 6502 emulator (D12). They must `SKIP`, not fail, when no
 emulator is configured, so that `make check` passes on a bare checkout. The
 emulator command comes from the environment, never from a hard-coded path.
-

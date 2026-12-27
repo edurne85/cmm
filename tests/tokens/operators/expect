@@ -1,0 +1,31 @@
+tokens: 30
+1:1 plus +
+1:3 minus -
+1:5 star *
+1:7 slash /
+1:9 percent %
+1:11 amp &
+1:13 amp-amp &&
+1:16 bar |
+1:18 bar-bar ||
+1:21 bang !
+1:23 tilde ~
+1:25 caret ^
+1:27 left-shift <<
+1:30 right-shift >>
+1:33 less <
+1:35 greater >
+1:37 less-equal <=
+1:40 greater-equal >=
+1:43 equal-equal ==
+1:46 not-equal !=
+1:49 assign =
+1:51 semicolon ;
+1:53 comma ,
+1:55 left-paren (
+1:57 right-paren )
+1:59 left-bracket [
+1:61 right-bracket ]
+1:63 left-brace {
+1:65 right-brace }
+2:1 end-of-file

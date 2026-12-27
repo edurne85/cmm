@@ -1,0 +1,18 @@
+tokens: 17
+1:1 keyword char
+2:1 keyword short
+3:1 keyword int
+4:1 keyword long
+5:1 keyword void
+6:1 keyword true
+7:1 keyword false
+8:1 identifier null
+9:1 keyword const
+10:1 keyword if
+11:1 keyword while
+12:1 keyword do
+13:1 keyword for
+14:1 keyword break
+15:1 keyword continue
+16:1 keyword return
+17:1 end-of-file

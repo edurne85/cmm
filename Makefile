@@ -28,7 +28,13 @@ OBJECTS := $(patsubst src/%.cc,$(BUILD)/%.o,$(SOURCES))
 TARGET  := $(BUILD)/cc--
 
 # Fail loudly, with a readable message, rather than with a compiler error.
-REQUIRED_SRC := src/main.cc src/support/version.cc src/support/version.hh
+REQUIRED_SRC := src/main.cc \
+                src/support/version.hh src/support/version.cc \
+                src/support/source_manager.hh src/support/source_manager.cc \
+                src/support/diagnostic.hh src/support/diagnostic.cc \
+                src/support/diagnostic_ids.hh \
+                src/lex/token.hh src/lex/token.cc \
+                src/lex/lexer.hh src/lex/lexer.cc
 MISSING_SRC  := $(filter-out $(wildcard $(REQUIRED_SRC)),$(REQUIRED_SRC))
 ifneq ($(MISSING_SRC),)
 $(error missing required source file(s): $(MISSING_SRC))

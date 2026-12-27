@@ -48,12 +48,10 @@ away, at M8/M9.
 
 ## 3. Constants
 
-- Integer literals are decimal; the type is the narrowest of `int`, `short`,
-  `char`… in v1 simply `int` unless the value does not fit, in which case the
-  next wider type is used. Negative literals are unary minus applied to a
-  positive literal.
-- No suffixes, no bases other than decimal in v1, no character-literal escapes
-  beyond `\\`, `\'`, `\"`, `\n`, `\t`, `\r`, `\0`, `\xHH` *(Provisional)*.
+- Integer literals are decimal only; leading zeros are decimal (`010` is 10, not
+  octal). `0x`/`0X` are diagnosed, not parsed (D23). No suffixes in v1.
+- A literal whose value does not fit in 64 bits is diagnosed (E0007).
+- Character literals: `'a'`, with escapes per D25. Must close on the same line.
 - `true` is `1`, `false` is `0` (D2). Both are keywords of type `int`.
 - A boolean *result* is always normalised to exactly `0` or `1`.
 
@@ -148,7 +146,7 @@ Not supported in v1: compound assignment, `?:`, the comma operator, `sizeof`,
 ## 11. Diagnostics
 
 Errors and warnings carry stable IDs (`E####`, `W####`) — D15. The catalogue is
-`docs/diagnostics.md` (created at M1). Tests assert on IDs, never on wording.
+`docs/diagnostics.md`; tests assert on IDs, never on wording (D27).
 
 ## 12. Not supported in v1 (explicit)
 

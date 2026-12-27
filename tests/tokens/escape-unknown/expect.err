@@ -1,0 +1,1 @@
+tests/tokens/escape-unknown/input.c--:1:2: error E0006: unrecognized escape sequence

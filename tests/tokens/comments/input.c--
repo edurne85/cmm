@@ -1,0 +1,4 @@
+int x;
+// comment
+int y;
+/* block */

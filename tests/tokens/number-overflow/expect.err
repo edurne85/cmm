@@ -1,0 +1,1 @@
+tests/tokens/number-overflow/input.c--:1:1: error E0007: integer literal does not fit in 64 bits

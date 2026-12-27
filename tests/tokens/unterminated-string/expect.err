@@ -1,0 +1,1 @@
+tests/tokens/unterminated-string/input.c--:1:1: error E0005: unterminated string literal

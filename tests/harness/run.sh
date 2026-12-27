@@ -53,7 +53,9 @@ for case_dir in tests/*/*/; do
     fi
 
     flags=""
-    [ -f "$case_dir/flags" ] && flags=$(cat "$case_dir/flags")
+    if [ -f "$case_dir/flags" ]; then
+        flags=$(sed "s|@CASE@|tests/${name}|g" "$case_dir/flags")
+    fi
     want_status=0
     [ -f "$case_dir/exit" ] && want_status=$(cat "$case_dir/exit")
     stdin_file=/dev/null

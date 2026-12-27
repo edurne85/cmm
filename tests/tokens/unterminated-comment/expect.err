@@ -1,0 +1,1 @@
+tests/tokens/unterminated-comment/input.c--:1:1: error E0008: unterminated block comment

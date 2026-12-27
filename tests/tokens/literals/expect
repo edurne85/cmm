@@ -1,0 +1,8 @@
+tokens: 7
+1:1 character-constant 'a'
+1:5 character-constant '\n'
+1:10 character-constant '\\'
+1:15 character-constant '\x41'
+1:22 string-literal "hi"
+1:27 string-literal "\n"
+2:1 end-of-file
