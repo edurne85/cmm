@@ -1,0 +1,174 @@
+# Decision record
+
+Status values: **Accepted** (implemented or being implemented), **Provisional**
+(revisit at a named milestone), **Open** (proposal awaiting confirmation),
+**Superseded** (kept for history).
+
+Rule: a behaviour change in `docs/language.md` or `docs/abi-6502.md` must be
+traceable to a decision here. Dates are the date the decision was recorded.
+
+---
+
+## D1 — Comparison operators: `>=`, not `=>`
+**Status:** Accepted (2026-12-27)
+
+The original brief listed `=>` among the comparison operators. It was a typo.
+The supported set is `<`, `>`, `<=`, `>=`, `==`, `!=`. Both `<=` and `>=` are
+supported (`<=` was already listed; `>=` is its obvious counterpart). `=>` is
+not accepted as an operator and produces a diagnostic suggesting `>=`.
+
+## D2 — Boolean representation
+**Status:** Accepted (2026-12-27)
+
+`true` evaluates to `1` and `false` to `0`, matching the normalisation of
+comparison results, so `true == 1` is true. Truthiness in a boolean context
+(conditional expressions, `!`, `&&`, `||`) is "non-zero", per the brief.
+`true`/`false` are keywords, not macros, and have type `int` in v1.
+Consequence to revisit if `unsigned` or a distinct `_Bool` type ever arrives.
+
+## D3 — Integer type widths
+**Status:** Accepted (2026-12-27)
+
+`char` = 8 bits, `short` = 16 bits, `int` = 32 bits, `long` = 64 bits. All are
+signed in v1; `unsigned` is deferred. Widths live in a target description table,
+never hard-coded in the semantic layer, so a future target (e.g. 65816) can
+choose different widths without touching the front end.
+
+## D4 — Pointer size
+**Status:** Accepted (2026-12-27)
+
+Pointer size is a target property. 6502 targets use 16 bits (64 KiB address
+space); a future 65816 target will use larger pointers. The IR is width-agnostic
+about pointer size; no front-end code may assume 16.
+
+## D5 — Control flow
+**Status:** Accepted (2026-12-27)
+
+`return` is mandatory. `for`, `break` and `continue` are included in v1: they are
+cheap in the parser and in code generation and are required by any non-trivial
+loop test. Explicit labels and `goto` are deferred to a later version but the
+parser and IR are kept label-friendly so adding them is not a rewrite.
+
+## D6 — Declarations
+**Status:** Accepted (2026-12-27)
+
+Declarations may appear anywhere within a block. Using a name before its
+declaration in the same scope is diagnosed: a **warning** by default
+(`-Werror`-style promotion for user code is a later question). The diagnostic
+must not prevent error recovery.
+
+## D7 — `const`
+**Status:** Accepted (2026-12-27)
+
+`const` declarations are compile-time value substitutions: a `const` with a
+constant initialiser occupies no storage and is folded at the point of use.
+Assignment to a `const` object is a hard error. Runtime protection is not
+attempted.
+
+## D8 — Defined behaviour where C is undefined
+**Status:** Provisional (review when other targets and floating point land)
+
+- Signed overflow wraps (two's complement); no trapping.
+- Division truncates toward zero; remainder takes the sign of the dividend.
+- Division by zero is diagnosed for constant expressions; for non-constant
+  expressions it calls a runtime helper whose behaviour is "loop forever or
+  return 0" — decided at M6, documented in `docs/abi-6502.md`.
+- Shift counts ≥ width yield 0. Negative shift counts are diagnosed when
+  constant; otherwise unspecified.
+
+## D9 — Evaluation order
+**Status:** Accepted (2026-12-27)
+
+Evaluation order is defined left-to-right with a sequence point after each
+operand of `&&`, `||`, `,` (if added) and each function argument. This is a
+deliberate divergence from C's "unspecified" and is what makes the 6502 backend
+mechanical: the code generator may assume a single, documented order.
+
+## D10 — Assembler
+**Status:** Accepted (2026-12-27)
+
+Generated assembly targets **ca65** in its default `6502` mode. The emitter sits
+behind an interface so that other assemblers or a direct machine-code emitter can
+be added later. Other ca65 modes (`6502X`, `W65C02`, …) may be added later as
+new targets, not as flags on this one.
+
+## D11 — External linkage / name mangling
+**Status:** Accepted (2026-12-27)
+
+C-- identifier `foo` refers to assembler symbol `_foo`. One convention, applied
+uniformly to functions and data, documented in `docs/abi-6502.md`.
+
+## D12 — Test execution on 6502
+**Status:** Provisional (final choice at M6)
+
+The harness must not require an emulator: e2e cases `SKIP` cleanly when the
+emulator is absent, so `make check` passes on a bare checkout. Candidate
+emulators: Fake6502, O2, cc65's `sim6502`. The runner is selected by an
+environment variable so the choice stays a config decision, not a code change.
+
+## D13 — Implementation language and toolchain
+**Status:** Accepted (2026-12-27)
+
+C++17, built by GCC with GNU Make. No third-party C++ dependencies; the only
+external tools are the assembler and the emulator used by e2e tests. Exceptions
+are not used for control flow: diagnostics go through the diagnostic engine, and
+violated internal invariants abort (an ICE is a bug, not a message).
+
+## D14 — Warning policy for our own build
+**Status:** Accepted (2026-12-27)
+
+`-Wall -Wextra -Wpedantic -Werror` plus `-Wshadow -Wconversion
+-Wsign-conversion -Wdouble-promotion -Wformat=2 -Wswitch-enum -Wcast-qual
+-Wundef`. The build must stay clean; a new warning is fixed, not silenced. If a
+flag ever has to be relaxed, that is a decision recorded here.
+
+## D15 — Diagnostic identities
+**Status:** Accepted (2026-12-27)
+
+Every diagnostic has a stable ID: `E####` (error) and `W####` (warning). Tests
+match IDs, not message text. The catalogue is `docs/diagnostics.md`, created at
+M1 alongside the first real diagnostic.
+
+## D16 — Exit statuses
+**Status:** Accepted (2026-12-27)
+
+`0` success · `1` compilation failed (diagnostics emitted) · `2` usage error ·
+`3` internal error. Used by the harness and by any future driver script.
+
+## D18 — Golden test acceptance
+**Status:** Accepted (2026-12-27)
+
+`make accept` rewrites `expect*` files. It is never run as part of a passing
+build; the regenerated diff is reviewed like any other change.
+
+## D19 — Editor integration
+**Status:** Accepted (2026-12-27)
+
+`compile_commands.json` is generated from the Makefile's flags
+(`make compile-commands`), so IntelliSense cannot drift from the build. It is
+git-ignored and regenerated, not hand-edited.
+
+## D20 — Source file extension
+**Status:** Accepted (2026-12-27)
+
+`.c--` is the conventional extension for C-- source. The compiler does not
+enforce it.
+
+---
+
+## Open questions
+
+| ID | Question | Recommendation |
+|----|----------|----------------|
+| O1 | Integer promotion policy for `char`/`short` arithmetic. With `int` = 32 bits, strict C promotion makes every `char` operation 32-bit. | Follow C promotion rules exactly; measure on the 6502 at M8 and reconsider only with data. |
+| O2 | Spelling of `elseif`. The brief wrote `elseif`; C writes `else if`. | Accept `else if` only in v1; add `elseif` as a keyword alias later if wanted. |
+| O3 | `sizeof`, conditional operator `?:`, comma operator. | Deferred; `?:` is trivial and may be pulled forward if a test needs it. |
+| O4 | `unsigned` types. | Deferred (all types signed in v1, per D3). |
+| O5 | Function pointers, arrays of pointers, pointer-to-pointer. | Deferred; the IR must not make this hard. |
+| O6 | `switch`, `goto`, labels. | Deferred; label-friendly parser/IR (D5). |
+| O7 | Variadic functions (`printf`). | Deferred; provide fixed-arity runtime helpers instead. |
+| O8 | `static`, `extern`, `volatile`. | `extern` likely needed at M7 for the runtime; `static`/`volatile` deferred. |
+| O9 | `struct`, `enum`, `typedef`, unions. | Deferred by the brief. |
+| O10 | Floating point. | Deferred by the brief. |
+| O11 | Project license. | Undecided; no SPDX headers are added until this is settled. |
+| O12 | Final emulator for e2e tests. | Decide at M6 with real code-size and cycle data. |
