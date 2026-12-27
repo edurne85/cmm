@@ -1,0 +1,4 @@
+tokens: 3
+1:1 keyword char
+1:6 identifier x
+2:1 end-of-file

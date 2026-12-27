@@ -86,16 +86,14 @@ int dumpTokensForAll(const std::vector<std::string>& inputs) {
   cc::SourceManager sources;
   diagnostics.set_source_manager(&sources);
 
-  int status = kExitOk;
   for (const std::string& path : inputs) {
     const cc::FileId file = sources.AddFile(path);
     if (file == cc::kNoFile) {
       cc::Diagnostic diagnostic;
       diagnostic.id = cc::kIdCannotOpenInputFile;
       diagnostic.severity = cc::Severity::kError;
-      diagnostic.message = std::string("'") + path + "'";
+      diagnostic.message = std::string("cannot open input file '") + path + "'";
       diagnostics.report(diagnostic);
-      status = kExitCompilationFailed;
       continue;
     }
 
@@ -103,7 +101,11 @@ int dumpTokensForAll(const std::vector<std::string>& inputs) {
     const std::vector<cc::Token> tokens = lexer.LexAll();
     dumpTokens(tokens);
   }
-  return status;
+
+  // D16: exit 1 whenever any error was reported, regardless of which stage
+  // produced it or how many files were involved. Warnings never change the
+  // status.
+  return diagnostics.any_errors() ? kExitCompilationFailed : kExitOk;
 }
 
 int run(int argc, char* argv[]) {

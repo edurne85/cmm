@@ -15,6 +15,9 @@
 - Warnings are part of the definition of done (D14). A new warning is fixed, not
   suppressed. If a flag must be relaxed, record it in `docs/decisions.md`.
 - 4-space indent, no tabs, 100-column soft limit, LF endings, final newline.
+- Exit status is derived from the diagnostic engine's error count (D16). No stage
+  and no helper decides the process exit code on its own; report diagnostics and
+  let the driver aggregate.
 
 ## Shell
 

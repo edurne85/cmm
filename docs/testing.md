@@ -11,10 +11,10 @@
 
 ## `@CASE@`
 
-Inside a case's `flags` file, `@CASE@` expands to the case directory relative to
-the repo root (e.g. `tokens/empty`). Use it to reference a case's own `input.c--`
-without hard-coding a path. Substitution happens in `flags` only, not in `expect`
-files.
+Inside a case's `flags` file, `@CASE@` expands to the case directory **including**
+the `tests/` prefix, relative to the repo root (e.g. `tests/tokens/empty`). Use
+it to reference a case's own `input.c--` without hard-coding a path. Substitution
+happens in `flags` only, not in `expect` files.
 
 ## Categories
 
@@ -35,6 +35,12 @@ See the header of `tests/harness/run.sh`. Summary: a case directory may contain
 `flags`, `exit`, `expect`, `expect.err`, `expect.contains`,
 `expect.err.contains`, `stdin`, `skip`. Paths inside `flags` are interpreted
 relative to the repository root; the harness `cd`s there first.
+
+## Input files are data, not prose
+
+`input.c--` files are compared byte-exactly by the EOF token's location, which
+depends on whether the file ends with a newline. Do not let an editor append one;
+if a golden shifts, the input file changed, not the compiler.
 
 ## Running
 

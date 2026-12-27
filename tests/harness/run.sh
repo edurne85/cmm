@@ -67,12 +67,10 @@ for case_dir in tests/*/*/; do
     $cc_bin $flags < "$stdin_file" > "$out" 2> "$err" || status=$?
 
     case_ok=1
-    mismatch=0
 
     if [ "$status" -ne "$want_status" ]; then
         printf '  exit: expected %s, got %s\n' "$want_status" "$status"
         case_ok=0
-        mismatch=1
     fi
 
     for spec in "expect:$out" "expect.err:$err"; do
@@ -83,7 +81,6 @@ for case_dir in tests/*/*/; do
                 printf '  mismatch in %s\n' "$expected"
                 diff -u "$case_dir/$expected" "$actual" | sed -n '2,25p'
                 case_ok=0
-                mismatch=1
             fi
         fi
     done
@@ -107,7 +104,7 @@ for case_dir in tests/*/*/; do
         continue
     fi
 
-    if [ "$ACCEPT" = "1" ]; then
+    if [ "$accept" = "1" ]; then
         cp "$out" "$case_dir/expect"
         cp "$err" "$case_dir/expect.err"
         pass=$((pass + 1))
