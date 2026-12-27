@@ -31,3 +31,16 @@ relative to the repository root; the harness `cd`s there first.
 
 ## Running
 
+```
+make check                 # everything
+make check TEST='cli/*'    # one category
+make check TEST='e2e/fib'  # one case
+make accept                # regenerate golden files, then review
+```
+
+## Emulator-dependent cases
+
+E2e cases require a 6502 emulator (D12). They must `SKIP`, not fail, when no
+emulator is configured, so that `make check` passes on a bare checkout. The
+emulator command comes from the environment, never from a hard-coded path.
+
