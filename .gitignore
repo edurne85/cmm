@@ -53,6 +53,7 @@ dkms.conf
 
 # build output
 build/
+output/
 compile_commands.json
 
 # debug information files
