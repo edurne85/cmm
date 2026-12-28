@@ -18,10 +18,12 @@ cleanly when those are absent.
 
 ## Layout
 ```
-src/ compiler sources (support/, pre/, parse/, sema/, ir/, backend/)
-tests/ test cases;
-    tests/harness/run.sh is the runner tools/ helper scripts (compile_commands.json generation, CI)
-docs/ language definition, ABI, decision record, style, testing runtime/ C-- / assembly runtime library (M6+) targets/ target descriptions (M6+)
+src/            compiler sources (support/, pre/, parse/, sema/, ir/, backend/)
+tests/          test cases; tests/harness/run.sh is the runner
+tools/          helper scripts (compile_commands.json generation, CI)
+docs/           language definition, ABI, decision record, style, testing
+runtime/        C-- / assembly runtime library (M6+)
+targets/        target descriptions (M6+)
 ```
 
 ## Milestones
@@ -29,7 +31,7 @@ docs/ language definition, ABI, decision record, style, testing runtime/ C-- / a
 | # | Milestone | Status |
 |---|-----------|--------|
 | M0 | Scaffolding: layout, build, harness, docs | done |
-| M1 | Lexer, source manager, diagnostics, `--dump-tokens` | not started |
+| M1 | Lexer, source manager, diagnostics, `--dump-tokens` | done |
 | M2 | Preprocessor (`#include`, flag `#define`, conditionals) | not started |
 | M3 | Parser → AST, `--dump-ast` | not started |
 | M4 | Semantics: scopes, types, conversions, `const` folding | not started |
@@ -45,7 +47,9 @@ docs/ language definition, ABI, decision record, style, testing runtime/ C-- / a
 - [`docs/language.md`](docs/language.md) — the language
 - [`docs/abi-6502.md`](docs/abi-6502.md) — target ABI (provisional)
 - [`docs/decisions.md`](docs/decisions.md) — decision record and open questions
-- [`docs/coding-style.md`](docs/coding-style.md), [`docs/testing.md`](docs/testing.md)
+- [`docs/coding-style.md`](docs/coding-style.md)
+- [`docs/testing.md`](docs/testing.md)
+- [`docs/diagnostics.md](docs/diagnostics.md)
 
 ## Definition of done (per milestone)
 
