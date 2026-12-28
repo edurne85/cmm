@@ -4,13 +4,12 @@ A compiler for **C--**, an informal subset of C, targeting the MOS 65x02 family.
 C-- is the language you write on paper before you write the assembly by hand;
 this project makes that step mechanical.
 
-Status: **M0 — scaffolding.** No compilation happens yet; see the milestone
-table below and `--stages` on the built binary.
-
 ## Building
 
 ```
-    make # build/cc-- make check # run the test suite make clean
+    make # build/cc--
+    make check # run the test suite
+    make clean
 ```
 Requirements: a C++17 compiler (GCC), GNU Make, POSIX shell. No third-party
 libraries. E2e tests additionally need ca65 and a 6502 emulator; they skip
