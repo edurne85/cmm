@@ -218,6 +218,65 @@ Columns count bytes, not UTF-8 code points. Bytes ≥ 0x80 are opaque inside
 literals and comments but are **not** identifier characters outside them; they
 produce E0002.
 
+## D29 — License
+**Status:** Accepted (2026-12-27)
+
+The project is MIT-licensed. New source files carry
+`// SPDX-License-Identifier: MIT`. Existing files are not
+retro-fitted (handled manually by the maintainer).
+
+## D30 — Preprocessor scope
+**Status:** Accepted (2026-12-27)
+
+Flag `#define`/`#undef` and `#ifdef`/`#ifndef`/`#else`/`#endif` only. No macro
+expansion, no `#if` expressions, no `#include` of macro arguments. `#undef` of an
+undefined flag is a no-op, matching C. A lone `#` is a null directive (no-op).
+
+## D31 — Directive detection
+**Status:** Accepted (2026-12-27)
+
+A `#` introduces a directive iff it is the first token on its line; whitespace
+and comments may precede it. This falls out of the pull-based lexer: comments
+produce no tokens, so a directive inside a block comment is invisible.
+
+## D32 — Include search path
+**Status:** Accepted (2026-12-27)
+
+`#include "name"` searches the directory of the *including* file first, then each
+`-I` path. `#include <name>` searches `-I` paths only. Paths are joined with `/`.
+
+## D33 — Include depth limit, not cycle detection
+**Status:** Accepted (2026-12-27)
+
+Mutual includes between two headers are legal in C and rely on include guards, so
+"file already on the include stack" is *not* an error. Instead, nesting is capped
+at 200 (GCC's default); exceeding it is diagnosed once (E0018) and recursion
+stops.
+
+## D34 — Diagnostics in skipped blocks
+**Status:** Accepted (2026-12-27)
+
+Lexer diagnostics inside a conditionally-compiled-out block are suppressed. The
+mechanism is a muted flag on the DiagnosticEngine, toggled per token by the
+preprocessor; M4 will need the same hook for semantic diagnostics.
+
+## D35 — Null directive
+**Status:** Accepted (2026-12-27)
+
+A lone `#` is a no-op, matching C.
+
+## D36 — Macro-like `#define`
+**Status:** Accepted (2026-12-27)
+
+`#define NAME(...)` is diagnosed (E0016) and defines no flag. It is not silently
+accepted as a flag define.
+
+## D37 — Source file identity
+**Status:** Accepted (2026-12-27)
+
+`SourceManager::AddFile` dedupes by exact path string, so the same file reached
+via the same path yields one FileId. Different relative paths to the same file
+are distinct FileIds; canonicalisation is deferred.
 ---
 
 ## Open questions

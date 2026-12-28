@@ -29,9 +29,9 @@ targets/        target descriptions (M6+)
 
 | # | Milestone | Status |
 |---|-----------|--------|
-| M0 | Scaffolding: layout, build, harness, docs | [done](https://github.com/edurne85/cmm/releases/tag/milestone-M0) |
-| M1 | Lexer, source manager, diagnostics, `--dump-tokens` | [done](https://github.com/edurne85/cmm/releases/tag/milestone-M1) |
-| M2 | Preprocessor (`#include`, flag `#define`, conditionals) | not started |
+| ~~M0~~ | Scaffolding: layout, build, harness, docs | [done](https://github.com/edurne85/cmm/releases/tag/milestone-M0) |
+| ~~M1~~ | Lexer, source manager, diagnostics, `--dump-tokens` | [done](https://github.com/edurne85/cmm/releases/tag/milestone-M1) |
+| **M2** | Preprocessor (`#include`, flag `#define`, conditionals) | in progress |
 | M3 | Parser → AST, `--dump-ast` | not started |
 | M4 | Semantics: scopes, types, conversions, `const` folding | not started |
 | M5 | IR, lowering, verifier, `--emit-ir` | not started |

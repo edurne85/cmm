@@ -12,9 +12,8 @@
 ## `@CASE@`
 
 Inside a case's `flags` file, `@CASE@` expands to the case directory **including**
-the `tests/` prefix, relative to the repo root (e.g. `tests/tokens/empty`). Use
-it to reference a case's own `input.c--` without hard-coding a path. Substitution
-happens in `flags` only, not in `expect` files.
+the `tests/` prefix, relative to the repo root (e.g. `tests/pre/define-ifdef`).
+Substitution happens in `flags` only.
 
 ## Categories
 

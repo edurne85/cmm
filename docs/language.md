@@ -137,11 +137,14 @@ Not supported in v1: compound assignment, `?:`, the comma operator, `sizeof`,
 
 ## 10. Preprocessor
 
-- `#include "file"` and `#include <file>` with a documented search path.
-- `#define NAME` (flag only) and `#undef NAME`.
-- `#ifdef`, `#ifndef`, `#else`, `#endif`.
-- Object-like macro expansion, `#if` expressions, line markers and multi-line
-  inclusion are out of scope in v1.
+- `#include "file"` searches the including file's directory, then `-I` paths.
+  `#include <file>` searches `-I` paths only (D32).
+- `#define NAME` and `#undef NAME` define and clear flags. No macro expansion.
+- `#ifdef`, `#ifndef`, `#else`, `#endif` select source text. Nesting is allowed;
+  a duplicate `#else` is diagnosed.
+- A `#` is a directive introducer iff it is the first token on its line (D31).
+- Include nesting is capped at 200 (D33).
+- Diagnostics inside a conditionally-compiled-out block are suppressed (D34).
 
 ## 11. Diagnostics
 
