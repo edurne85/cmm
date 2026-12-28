@@ -47,9 +47,9 @@ targets/        target descriptions (M6+)
 - [`docs/language.md`](docs/language.md) — the language
 - [`docs/abi-6502.md`](docs/abi-6502.md) — target ABI (provisional)
 - [`docs/decisions.md`](docs/decisions.md) — decision record and open questions
-- [`docs/coding-style.md`](docs/coding-style.md)
-- [`docs/testing.md`](docs/testing.md)
-- [`docs/diagnostics.md](docs/diagnostics.md)
+- [`docs/coding-style.md`](docs/coding-style.md) - coding style guidelines for this project
+- [`docs/testing.md`](docs/testing.md) - testing guidelines and instructions
+- [`docs/diagnostics.md`](docs/diagnostics.md) - catalogue of error and warning IDs
 
 ## Definition of done (per milestone)
 
