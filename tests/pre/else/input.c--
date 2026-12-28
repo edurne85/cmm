@@ -1,0 +1,5 @@
+#ifdef MISSING
+// body-not-included
+#else
+// body-else
+#endif

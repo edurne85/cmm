@@ -22,7 +22,7 @@ const char* const kTokenKindNames[] = {
     "less-equal", "greater", "greater-equal", "equal-equal", "not-equal",
     "left-shift", "right-shift", "assign", "left-paren", "right-paren",
     "left-bracket", "right-bracket", "left-brace", "right-brace",
-    "semicolon", "comma",
+    "semicolon", "comma", "pound",
 };
 
 }  // namespace

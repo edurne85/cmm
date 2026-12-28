@@ -33,8 +33,10 @@ class DiagnosticEngine {
   int error_count() const { return error_count_; }
   int warning_count() const { return warning_count_; }
   bool any_errors() const { return error_count_ > 0; }
+  void set_muted(bool muted) { muted_ = muted; }
 
  private:
+  bool muted_ = false;
   void emit(const Diagnostic& diagnostic) const;
 
   const SourceManager* sources_ = nullptr;

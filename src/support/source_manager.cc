@@ -11,6 +11,11 @@ constexpr int kReadBufferSize = 4096;
 }  // namespace
 
 FileId SourceManager::AddFile(const std::string& path) {
+  for (std::size_t i = 0; i < files_.size(); ++i) {
+    if (files_[i].path == path) {
+      return static_cast<FileId>(i);
+    }
+  }
   std::ifstream in(path, std::ios::binary);
   if (!in) {
     return kNoFile;

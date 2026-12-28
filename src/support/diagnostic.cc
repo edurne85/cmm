@@ -21,6 +21,9 @@ const char* SeverityName(Severity severity) {
 }  // namespace
 
 void DiagnosticEngine::report(const Diagnostic& diagnostic) {
+  if (muted_) {
+    return;
+  }
   if (diagnostic.severity == Severity::kError) {
     ++error_count_;
   } else if (diagnostic.severity == Severity::kWarning) {

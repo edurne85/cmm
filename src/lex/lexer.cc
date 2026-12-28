@@ -70,6 +70,9 @@ SourceLocation Lexer::Location(std::size_t offset) const {
 }
 
 void Lexer::Diagnose(const char* id, SourceLocation location, std::string message) {
+  if (muted_) {
+    return;
+  }
   Diagnostic diagnostic;
   diagnostic.id = id;
   diagnostic.severity = Severity::kError;
@@ -88,26 +91,49 @@ void Lexer::Emit(TokenKind kind, std::size_t begin, std::size_t end,
   tokens_.push_back(std::move(token));
 }
 
-std::vector<Token> Lexer::LexAll() {
-  tokens_.clear();
-  pos_ = 0;
+bool Lexer::Next(Token* out) {
+  if (done_) {
+    return false;
+  }
 
   for (;;) {
     SkipTrivia();
     if (AtEnd()) {
-      break;
+      done_ = true;
+      Token token;
+      token.kind = TokenKind::kEndOfFile;
+      token.begin = Location(pos_);
+      token.end = token.begin;
+      token.spelling = std::string_view();
+      *out = std::move(token);
+      return true;
     }
+
     const std::size_t before = pos_;
     ScanToken();
-    // Invariant: every scan path consumes at least one byte.
     if (pos_ == before) {
       Diagnose(kIdUnexpectedCharacter, Location(pos_), "unexpected character");
       Advance();
+      continue;
     }
-  }
 
-  Emit(TokenKind::kEndOfFile, pos_, pos_, std::string_view());
-  return std::move(tokens_);
+    *out = std::move(tokens_.back());
+    tokens_.pop_back();
+    return true;
+  }
+}
+
+void Lexer::SetMuted(bool muted) {
+  muted_ = muted;
+}
+
+void Lexer::SkipLine() {
+  while (!AtEnd() && Current() != '\n') {
+    Advance();
+  }
+  if (!AtEnd()) {
+    Advance();  // consume the newline
+  }
 }
 
 void Lexer::SkipTrivia() {
@@ -249,6 +275,7 @@ void Lexer::ScanOperator() {
     case '}': kind = TokenKind::kRightBrace; break;
     case ';': kind = TokenKind::kSemicolon; break;
     case ',': kind = TokenKind::kComma; break;
+    case '#': kind = TokenKind::kPound; break;
     default:
       Diagnose(kIdUnexpectedCharacter, Location(start), "unexpected character");
       return;

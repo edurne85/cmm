@@ -4,6 +4,7 @@
 // analysis and code generation are still stubs.
 
 #include "lex/lexer.hh"
+#include "pre/preprocessor.hh"
 #include "support/diagnostic.hh"
 #include "support/diagnostic_ids.hh"
 #include "support/source_manager.hh"
@@ -48,6 +49,7 @@ void printUsage(std::FILE* out) {
   std::fputs("  --version       show version and build information\n", out);
   std::fputs("  --stages        list pipeline stages and their status\n", out);
   std::fputs("  --dump-tokens   lex each input file and dump the token stream\n", out);
+  std::fputs("  -I dir          add dir to the #include search path\n", out);
   std::fputs("\nLanguage definition: docs/language.md\n", out);
   std::fputs("Design decisions: docs/decisions.md\n", out);
   std::fputs("Diagnostic catalogue: docs/diagnostics.md\n", out);
@@ -81,30 +83,18 @@ void dumpTokens(const std::vector<cc::Token>& tokens) {
   }
 }
 
-int dumpTokensForAll(const std::vector<std::string>& inputs) {
+int dumpTokensForAll(const std::vector<std::string>& inputs,
+                     const std::vector<std::string>& include_paths) {
   cc::DiagnosticEngine diagnostics;
   cc::SourceManager sources;
   diagnostics.set_source_manager(&sources);
 
   for (const std::string& path : inputs) {
-    const cc::FileId file = sources.AddFile(path);
-    if (file == cc::kNoFile) {
-      cc::Diagnostic diagnostic;
-      diagnostic.id = cc::kIdCannotOpenInputFile;
-      diagnostic.severity = cc::Severity::kError;
-      diagnostic.message = std::string("cannot open input file '") + path + "'";
-      diagnostics.report(diagnostic);
-      continue;
-    }
-
-    cc::Lexer lexer(sources, file, diagnostics);
-    const std::vector<cc::Token> tokens = lexer.LexAll();
+    cc::Preprocessor pre(sources, diagnostics, include_paths);
+    const std::vector<cc::Token> tokens = pre.ProcessFile(path);
     dumpTokens(tokens);
   }
 
-  // D16: exit 1 whenever any error was reported, regardless of which stage
-  // produced it or how many files were involved. Warnings never change the
-  // status.
   return diagnostics.any_errors() ? kExitCompilationFailed : kExitOk;
 }
 
@@ -125,6 +115,15 @@ int run(int argc, char* argv[]) {
       wantStages = true;
     } else if (arg == "--dump-tokens") {
       wantDumpTokens = true;
+    } else if (arg.rfind("-I", 0) == 0) {
+      if (arg.size() > 2) {
+        include_paths.push_back(arg.substr(2));
+      } else if (++i < argc) {
+        include_paths.push_back(argv[i]);
+      } else {
+        std::fprintf(stderr, "cc--: error: missing argument for -I\n");
+        return kExitUsage;
+      }
     } else if (!arg.empty() && arg[0] == '-') {
       std::fprintf(stderr, "cc--: error: unknown option '%s'\n", arg.c_str());
       return kExitUsage;
@@ -150,7 +149,7 @@ int run(int argc, char* argv[]) {
     return kExitUsage;
   }
   if (wantDumpTokens) {
-    return dumpTokensForAll(inputs);
+    return dumpTokensForAll(inputs, include_paths);
   }
 
   std::fprintf(stderr,

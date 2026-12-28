@@ -1,0 +1,4 @@
+#ifndef IFNDEF_GUARD
+#define IFNDEF_GUARD
+// body
+#endif

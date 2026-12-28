@@ -19,11 +19,20 @@ class Lexer {
  public:
   Lexer(const SourceManager& sources, FileId file, DiagnosticEngine& diagnostics);
 
-  // Lexes the whole file. The result always ends with exactly one end-of-file
-  // token, even for an empty file.
-  std::vector<Token> LexAll();
+  // Pull interface. Returns false once the end-of-file token has been delivered;
+  // the final token is always exactly one kEndOfFile.
+  bool Next(Token* out);
+
+  // Suppresses diagnostics (used while conditionally compiling out a block).
+  void SetMuted(bool muted);
+
+  // Advances past the end of the current line. Used after a '#' so the lexer
+  // never tokenises a directive body (e.g. the '.' in <stdio.h>).
+  void SkipLine();
 
  private:
+  bool muted_ = false;
+  bool done_ = false;
   bool AtEnd() const;
   char Current() const;
   char Peek(std::size_t lookahead) const;

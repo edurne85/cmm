@@ -1,0 +1,4 @@
+#define FLAG
+#ifdef FLAG
+// body
+#endif

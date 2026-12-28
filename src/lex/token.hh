@@ -47,6 +47,7 @@ enum class TokenKind : int {
   kRightBrace,
   kSemicolon,
   kComma,
+  kPound,   // '#' — consumed by the preprocessor, never reaches the parser
 };
 
 // Name used by --dump-tokens. Returns "?" for an out-of-range kind.

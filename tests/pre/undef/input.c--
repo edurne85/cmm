@@ -1,0 +1,7 @@
+#define SOME_CONDITION
+#undef SOME_CONDITION
+#ifdef SOME_CONDITION
+// bad body
+#else
+// correct body
+#endif
