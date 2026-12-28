@@ -24,6 +24,7 @@ constexpr const char* const kIdMacroLikeDefine = "E0016";
 constexpr const char* const kIdStrayPound = "E0017";
 constexpr const char* const kIdMaxIncludeDepth = "E0018";
 constexpr const char* const kIdDuplicateElse = "E0019";
+constexpr const char* const kIdMalformedDirective = "E0020";
 
 }  // namespace cc
 

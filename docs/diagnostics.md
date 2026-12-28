@@ -32,6 +32,7 @@ carry no ID; they are follow-ups, not catalogue entries.
 | E0017 | error | stray `#` not at the start of a line | M2 |
 | E0018 | error | maximum `#include` depth exceeded | M2 |
 | E0019 | error | duplicate `#else` | M2 |
+| E0020 | error | malformed preprocessor directive | M2 |
 | W0001 | warning | use of a name before its declaration | reserved, M4 |
 
 ## Adding a diagnostic

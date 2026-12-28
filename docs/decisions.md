@@ -258,7 +258,7 @@ stops.
 
 Lexer diagnostics inside a conditionally-compiled-out block are suppressed. The
 mechanism is a muted flag on the DiagnosticEngine, toggled per token by the
-preprocessor; M4 will need the same hook for semantic diagnostics.
+preprocessor.
 
 ## D35 — Null directive
 **Status:** Accepted (2026-12-27)
@@ -277,6 +277,11 @@ accepted as a flag define.
 `SourceManager::AddFile` dedupes by exact path string, so the same file reached
 via the same path yields one FileId. Different relative paths to the same file
 are distinct FileIds; canonicalisation is deferred.
+
+## D38 — Malformed directive arguments
+**Status:** Accepted (2026-12-28)
+
+malformed #define/#undef/#ifdef argument lists are diagnosed as E0020, distinct from E0010 (unsupported directive).
 ---
 
 ## Open questions

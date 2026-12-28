@@ -1,12 +1,11 @@
 // cc-- driver entry point.
 //
-// M1 implements lexing and diagnostics. Preprocessing, parsing, semantic
+// M2 implements lexing, diagnostics and the preprocessor. Parsing, semantic
 // analysis and code generation are still stubs.
 
-#include "lex/lexer.hh"
+#include "lex/token.hh"
 #include "pre/preprocessor.hh"
 #include "support/diagnostic.hh"
-#include "support/diagnostic_ids.hh"
 #include "support/source_manager.hh"
 #include "support/version.hh"
 
@@ -31,7 +30,7 @@ struct StageInfo {
 };
 
 constexpr StageInfo kStages[] = {
-    {"preprocess", "planned", "M2"},
+    {"preprocess", "done", "M2"},
     {"lex", "done", "M1"},
     {"parse", "planned", "M3"},
     {"sema", "planned", "M4"},
@@ -48,7 +47,7 @@ void printUsage(std::FILE* out) {
   std::fputs("  --help          show this message and exit\n", out);
   std::fputs("  --version       show version and build information\n", out);
   std::fputs("  --stages        list pipeline stages and their status\n", out);
-  std::fputs("  --dump-tokens   lex each input file and dump the token stream\n", out);
+  std::fputs("  --dump-tokens   run the preprocessor and dump the token stream\n", out);
   std::fputs("  -I dir          add dir to the #include search path\n", out);
   std::fputs("\nLanguage definition: docs/language.md\n", out);
   std::fputs("Design decisions: docs/decisions.md\n", out);
@@ -76,10 +75,8 @@ void dumpTokens(const std::vector<cc::Token>& tokens) {
     if (!token.spelling.empty()) {
       std::fputc(' ', stdout);
       std::fwrite(token.spelling.data(), 1, token.spelling.size(), stdout);
-      std::fputc('\n', stdout);
-    } else {
-      std::fputc('\n', stdout);
     }
+    std::fputc('\n', stdout);
   }
 }
 
@@ -89,17 +86,21 @@ int dumpTokensForAll(const std::vector<std::string>& inputs,
   cc::SourceManager sources;
   diagnostics.set_source_manager(&sources);
 
+  // One Preprocessor per translation unit: flags and conditional state must not
+  // leak between inputs.
   for (const std::string& path : inputs) {
     cc::Preprocessor pre(sources, diagnostics, include_paths);
     const std::vector<cc::Token> tokens = pre.ProcessFile(path);
     dumpTokens(tokens);
   }
 
+  // D16: exit 1 whenever any error was reported.
   return diagnostics.any_errors() ? kExitCompilationFailed : kExitOk;
 }
 
 int run(int argc, char* argv[]) {
   std::vector<std::string> inputs;
+  std::vector<std::string> include_paths;
   bool wantHelp = false;
   bool wantVersion = false;
   bool wantStages = false;

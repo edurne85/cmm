@@ -145,6 +145,7 @@ Not supported in v1: compound assignment, `?:`, the comma operator, `sizeof`,
 - A `#` is a directive introducer iff it is the first token on its line (D31).
 - Include nesting is capped at 200 (D33).
 - Diagnostics inside a conditionally-compiled-out block are suppressed (D34).
+- Directives inside a conditionally-compiled-out block are not processed, except the conditional directives themselves, which must balance.
 
 ## 11. Diagnostics
 

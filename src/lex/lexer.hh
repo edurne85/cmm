@@ -23,15 +23,11 @@ class Lexer {
   // the final token is always exactly one kEndOfFile.
   bool Next(Token* out);
 
-  // Suppresses diagnostics (used while conditionally compiling out a block).
-  void SetMuted(bool muted);
-
   // Advances past the end of the current line. Used after a '#' so the lexer
   // never tokenises a directive body (e.g. the '.' in <stdio.h>).
   void SkipLine();
 
  private:
-  bool muted_ = false;
   bool done_ = false;
   bool AtEnd() const;
   char Current() const;

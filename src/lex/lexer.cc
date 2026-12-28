@@ -70,9 +70,6 @@ SourceLocation Lexer::Location(std::size_t offset) const {
 }
 
 void Lexer::Diagnose(const char* id, SourceLocation location, std::string message) {
-  if (muted_) {
-    return;
-  }
   Diagnostic diagnostic;
   diagnostic.id = id;
   diagnostic.severity = Severity::kError;
@@ -121,10 +118,6 @@ bool Lexer::Next(Token* out) {
     tokens_.pop_back();
     return true;
   }
-}
-
-void Lexer::SetMuted(bool muted) {
-  muted_ = muted;
 }
 
 void Lexer::SkipLine() {

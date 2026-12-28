@@ -31,29 +31,24 @@ Preprocessor::Preprocessor(const SourceManager& sources,
 
 std::vector<Token> Preprocessor::ProcessFile(const std::string& path) {
   output_.clear();
+  conditionals_.clear();
+  include_depth_ = 0;
+  diagnostics_.set_muted(false);
 
   const FileId file = sources_.AddFile(path);
   if (file == kNoFile) {
-    Diagnostic diagnostic;
-    diagnostic.id = kIdCannotOpenInputFile;
-    diagnostic.severity = Severity::kError;
-    diagnostic.message = std::string("'") + path + "'";
-    diagnostics_.report(diagnostic);
+    Diagnose(kIdCannotOpenInputFile, SourceLocation(),
+             std::string("cannot open input file '") + path + "'");
     return output_;
   }
 
   ProcessUnit(file, /*is_top_level=*/true);
 
-  // Any conditional left open at the end of the TU is an error (E0013).
-  if (!conditionals_.empty()) {
-    for (const Conditional& c : conditionals_) {
-      Diagnostic diagnostic;
-      diagnostic.id = kIdUnterminatedConditional;
-      diagnostic.severity = Severity::kError;
-      diagnostic.location = c.open;
-      diagnostic.message = "unterminated conditional block";
-      diagnostics_.report(diagnostic);
-    }
+  // ProcessUnit may have ended inside a skipped block, leaving the engine
+  // muted. Unterminated conditionals must still be reported (D34).
+  diagnostics_.set_muted(false);
+  for (const Conditional& c : conditionals_) {
+    Diagnose(kIdUnterminatedConditional, c.open, "unterminated conditional block");
   }
   conditionals_.clear();
 
@@ -67,14 +62,20 @@ void Preprocessor::ProcessUnit(FileId file, bool is_top_level) {
   for (;;) {
     // Diagnostics inside a conditionally-compiled-out block are suppressed (D34).
     diagnostics_.set_muted(!Taking());
+
     Token token;
     if (!lexer.Next(&token)) {
       break;
     }
 
-    const int line = token.begin.line;
-    const bool at_line_start = (line != last_line);
-    last_line = line;
+    // Every end-of-file token is dropped here; exactly one is synthesised per
+    // translation unit below, so the parser never sees a mid-stream EOF.
+    if (token.kind == TokenKind::kEndOfFile) {
+      continue;
+    }
+
+    const bool at_line_start = (token.begin.line != last_line);
+    last_line = token.begin.line;
 
     if (token.kind == TokenKind::kPound) {
       HandlePound(lexer, token, at_line_start);
@@ -86,8 +87,6 @@ void Preprocessor::ProcessUnit(FileId file, bool is_top_level) {
     }
   }
 
-  // The top-level file's end-of-file token is the TU's EOF; included files'
-  // EOF tokens are dropped so the parser never sees a mid-stream EOF.
   if (is_top_level) {
     Token eof;
     eof.kind = TokenKind::kEndOfFile;
@@ -113,11 +112,11 @@ void Preprocessor::HandlePound(Lexer& lexer, const Token& pound,
   while (end < text.size() && text[end] != '\n') {
     ++end;
   }
-  const std::string_view line = text.substr(pound.begin.offset, end - pound.begin.offset);
+  const std::string_view line =
+      text.substr(pound.begin.offset, end - pound.begin.offset);
 
   lexer.SkipLine();
 
-  // Directive name.
   std::size_t i = 1;  // skip '#'
   while (i < line.size() && IsWhitespace(line[i])) {
     ++i;
@@ -130,7 +129,15 @@ void Preprocessor::HandlePound(Lexer& lexer, const Token& pound,
   const std::string_view args = line.substr(i);
 
   if (name.empty()) {
-    // Null directive: a lone '#' is a no-op (D35).
+    return;  // null directive (D35)
+  }
+
+  // Inside a skipped block only the conditional directives affect state; #include,
+  // #define and #undef are not processed (D34).
+  if (!Taking()) {
+    if (name == "ifdef" || name == "ifndef" || name == "else" || name == "endif") {
+      HandleConditional(name, args, pound.begin);
+    }
     return;
   }
 
@@ -140,7 +147,8 @@ void Preprocessor::HandlePound(Lexer& lexer, const Token& pound,
     HandleDefine(args, pound.begin);
   } else if (name == "undef") {
     HandleUndef(args, pound.begin);
-  } else if (name == "ifdef" || name == "ifndef" || name == "else" || name == "endif") {
+  } else if (name == "ifdef" || name == "ifndef" || name == "else" ||
+             name == "endif") {
     HandleConditional(name, args, pound.begin);
   } else {
     HandleUnknownDirective(name, pound.begin);
@@ -158,7 +166,12 @@ void Preprocessor::HandleInclude(std::string_view args, SourceLocation location)
   }
 
   const char open = args[i];
-  const char close = (open == '"') ? '"' : ((open == '<') ? '>' : '\0');
+  char close = '\0';
+  if (open == '"') {
+    close = '"';
+  } else if (open == '<') {
+    close = '>';
+  }
   if (close == '\0') {
     Diagnose(kIdMalformedInclude, location, "malformed #include");
     return;
@@ -171,28 +184,29 @@ void Preprocessor::HandleInclude(std::string_view args, SourceLocation location)
   }
 
   const std::string_view name = args.substr(i + 1, close_pos - i - 1);
-  const std::string_view after = args.substr(close_pos + 1);
-  for (char c : after) {
-    if (!IsWhitespace(c)) {
+  for (std::size_t j = close_pos + 1; j < args.size(); ++j) {
+    if (!IsWhitespace(args[j])) {
       Diagnose(kIdMalformedInclude, location, "malformed #include");
       return;
     }
   }
 
-  const std::string resolved = ResolveInclude(name, open == '"', location);
-  if (resolved.empty()) {
-    return;  // ResolveInclude already diagnosed
-  }
-
-  // Depth limit (D33). Diagnosed once, then we stop recursing.
-  if (static_cast<int>(conditionals_.size()) >= kMaxIncludeDepth) {
+  // Nesting limit (D33), checked before opening the file so that it is reported
+  // exactly once rather than at every level.
+  if (include_depth_ >= kMaxIncludeDepth) {
     Diagnose(kIdMaxIncludeDepth, location, "maximum #include depth exceeded");
     return;
   }
 
-  ProcessUnit(sources_.AddFile(resolved), /*is_top_level=*/false);
-}
+  const FileId file = ResolveInclude(name, open == '"', location);
+  if (file == kNoFile) {
+    return;  // ResolveInclude diagnosed E0015
+  }
 
+  ++include_depth_;
+  ProcessUnit(file, /*is_top_level=*/false);
+  --include_depth_;
+}
 void Preprocessor::HandleDefine(std::string_view args, SourceLocation location) {
   std::size_t i = 0;
   while (i < args.size() && IsWhitespace(args[i])) {
@@ -339,8 +353,8 @@ std::string Preprocessor::JoinPath(std::string_view dir, std::string_view name) 
   return std::string(dir) + "/" + std::string(name);
 }
 
-std::string Preprocessor::ResolveInclude(std::string_view name, bool quoted,
-                                         SourceLocation location) const {
+FileId Preprocessor::ResolveInclude(std::string_view name, bool quoted,
+                                    SourceLocation location) {
   // Quoted: directory of the including file first, then -I paths.
   // Angle:  -I paths only (D32).
   std::vector<std::string> candidates;
@@ -357,13 +371,13 @@ std::string Preprocessor::ResolveInclude(std::string_view name, bool quoted,
   for (const std::string& candidate : candidates) {
     const FileId file = sources_.AddFile(candidate);
     if (file != kNoFile) {
-      return candidate;
+      return file;
     }
   }
 
   Diagnose(kIdCannotOpenIncludeFile, location,
            std::string("cannot open include file '") + std::string(name) + "'");
-  return std::string();
+  return kNoFile;
 }
 
 void Preprocessor::Diagnose(const char* id, SourceLocation location,
@@ -374,6 +388,12 @@ void Preprocessor::Diagnose(const char* id, SourceLocation location,
   diagnostic.location = location;
   diagnostic.message = std::move(message);
   diagnostics_.report(diagnostic);
+}
+
+void Preprocessor::DiagnoseMalformed(std::string_view what,
+                                     SourceLocation location) {
+  Diagnose(kIdMalformedDirective, location,
+           std::string("malformed ") + std::string(what) + " directive");
 }
 
 }  // namespace cc
