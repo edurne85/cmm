@@ -1,0 +1,87 @@
+ok   cli/dump-tokens-no-input
+ok   cli/help
+ok   cli/no-input
+ok   cli/stages
+ok   cli/unknown-option
+ok   cli/version
+ok   pre/define-ifdef
+ok   pre/duplicate-else
+ok   pre/else-without-if
+ok   pre/else
+ok   pre/endif-without-if
+ok   pre/ifndef-guard
+ok   pre/include-angle-I
+ok   pre/include-depth
+ok   pre/include-quoted
+ok   pre/macro-like-define
+ok   pre/malformed-include
+ok   pre/missing-include
+ok   pre/nested
+  exit: expected 0, got 134
+  mismatch in expect.err
++++ /tmp/cc--tests.UhwMVu/stderr	2027-01-02 08:53:58.600208888 +0100
+@@ -0,0 +1,2 @@
++free(): invalid size
++Aborted
+ok   pre/stray-pound
+ok   pre/undef
+ok   pre/unknown-directive
+ok   pre/unterminated-conditional
+ok   tokens/comments
+ok   tokens/empty
+ok   tokens/escape-unknown
+  exit: expected 1, got 139
+  mismatch in expect
++++ /tmp/cc--tests.UhwMVu/stdout	2027-01-02 08:53:58.633823088 +0100
+@@ -1,2 +0,0 @@
+-tokens: 1
+-2:1 end-of-file
+  mismatch in expect.err
++++ /tmp/cc--tests.UhwMVu/stderr	2027-01-02 08:53:58.633823088 +0100
+@@ -1 +1,2 @@
+ tests/tokens/hex-literal/input.c--:1:1: error E0009: hexadecimal integer literal is not supported
++Segmentation fault
+ok   tokens/keywords
+ok   tokens/literals
+ok   tokens/missing-file
+ok   tokens/number-overflow
+ok   tokens/numbers
+ok   tokens/operators
+ok   tokens/simple
+  exit: expected 1, got 139
+  mismatch in expect
++++ /tmp/cc--tests.UhwMVu/stdout	2027-01-02 08:53:58.671828887 +0100
+@@ -1,2 +0,0 @@
+-tokens: 1
+-2:1 end-of-file
+  mismatch in expect.err
++++ /tmp/cc--tests.UhwMVu/stderr	2027-01-02 08:53:58.671828887 +0100
+@@ -1 +1,2 @@
+ tests/tokens/unexpected-character/input.c--:1:1: error E0002: unexpected character
++Segmentation fault
+  exit: expected 1, got 139
+  mismatch in expect
++++ /tmp/cc--tests.UhwMVu/stdout	2027-01-02 08:53:58.677823087 +0100
+@@ -1,2 +0,0 @@
+-tokens: 1
+-2:1 end-of-file
+  mismatch in expect.err
++++ /tmp/cc--tests.UhwMVu/stderr	2027-01-02 08:53:58.677823087 +0100
+@@ -1 +1,2 @@
+ tests/tokens/unterminated-char/input.c--:1:1: error E0004: unterminated character constant
++Segmentation fault
+ok   tokens/unterminated-comment
+  exit: expected 1, got 139
+  mismatch in expect
++++ /tmp/cc--tests.UhwMVu/stdout	2027-01-02 08:53:58.689823087 +0100
+@@ -1,2 +0,0 @@
+-tokens: 1
+-2:1 end-of-file
+  mismatch in expect.err
++++ /tmp/cc--tests.UhwMVu/stderr	2027-01-02 08:53:58.689823087 +0100
+@@ -1 +1,2 @@
+ tests/tokens/unterminated-string/input.c--:1:1: error E0005: unterminated string literal
++Segmentation fault
+
+34 passed, 5 failed, 0 skipped
+failed: pre/skipped-block-suppresses tokens/hex-literal tokens/unexpected-character tokens/unterminated-char tokens/unterminated-string
