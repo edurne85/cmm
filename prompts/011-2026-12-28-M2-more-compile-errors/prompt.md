@@ -3,7 +3,7 @@
 After fixing the errors in `main.cc`, and others detected by the AI, new compile errors surface.
 
 - **Model**: `qwen 4`
-- **Previous context**: `009-2026-12-28-start-M2`
+- **Previous context**: `010-2026-12-18-M2-compile-errors-on-main`
 - **Thinking time**: 782.1 seconds (13m2.1s)
 - **Commit hash**: `83b34ad35871da15264f6f2ef805e77f0ca4de662b0c7451d6d1400197d3162f`
 - **Attachments**: `make.stderr.txt`, `preprocessor.cc`
