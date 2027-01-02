@@ -1,1 +1,1 @@
-@CASE@/input.c--
+--dump-tokens @CASE@/input.c--

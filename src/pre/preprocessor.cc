@@ -20,10 +20,34 @@ bool IsDirectiveNameChar(char c) {
          (c >= '0' && c <= '9');
 }
 
+// Skips leading whitespace in `s`, then consumes an identifier. Returns the
+// name and writes the index just past it to `end`.
+std::string_view ReadIdentifier(std::string_view s, std::size_t* end) {
+  std::size_t i = 0;
+  while (i < s.size() && IsWhitespace(s[i])) {
+    ++i;
+  }
+  const std::size_t start = i;
+  while (i < s.size() && IsDirectiveNameChar(s[i])) {
+    ++i;
+  }
+  *end = i;
+  return s.substr(start, i - start);
+}
+
+// True if every byte from `from` onwards is whitespace.
+bool AllWhitespace(std::string_view s, std::size_t from) {
+  for (std::size_t i = from; i < s.size(); ++i) {
+    if (!IsWhitespace(s[i])) {
+      return false;
+    }
+  }
+  return true;
+}
+
 }  // namespace
 
-Preprocessor::Preprocessor(const SourceManager& sources,
-                           DiagnosticEngine& diagnostics,
+Preprocessor::Preprocessor(SourceManager& sources, DiagnosticEngine& diagnostics,
                            std::vector<std::string> include_paths)
     : sources_(sources),
       diagnostics_(diagnostics),
@@ -32,6 +56,7 @@ Preprocessor::Preprocessor(const SourceManager& sources,
 std::vector<Token> Preprocessor::ProcessFile(const std::string& path) {
   output_.clear();
   conditionals_.clear();
+  taking_ = true;
   include_depth_ = 0;
   diagnostics_.set_muted(false);
 
@@ -117,16 +142,9 @@ void Preprocessor::HandlePound(Lexer& lexer, const Token& pound,
 
   lexer.SkipLine();
 
-  std::size_t i = 1;  // skip '#'
-  while (i < line.size() && IsWhitespace(line[i])) {
-    ++i;
-  }
-  const std::size_t name_start = i;
-  while (i < line.size() && IsDirectiveNameChar(line[i])) {
-    ++i;
-  }
-  const std::string_view name = line.substr(name_start, i - name_start);
-  const std::string_view args = line.substr(i);
+  std::size_t name_end = 0;
+  const std::string_view name = ReadIdentifier(line.substr(1), &name_end);
+  const std::string_view args = line.substr(1 + name_end);
 
   if (name.empty()) {
     return;  // null directive (D35)
@@ -184,11 +202,9 @@ void Preprocessor::HandleInclude(std::string_view args, SourceLocation location)
   }
 
   const std::string_view name = args.substr(i + 1, close_pos - i - 1);
-  for (std::size_t j = close_pos + 1; j < args.size(); ++j) {
-    if (!IsWhitespace(args[j])) {
-      Diagnose(kIdMalformedInclude, location, "malformed #include");
-      return;
-    }
+  if (!AllWhitespace(args, close_pos + 1)) {
+    Diagnose(kIdMalformedInclude, location, "malformed #include");
+    return;
   }
 
   // Nesting limit (D33), checked before opening the file so that it is reported
@@ -207,23 +223,17 @@ void Preprocessor::HandleInclude(std::string_view args, SourceLocation location)
   ProcessUnit(file, /*is_top_level=*/false);
   --include_depth_;
 }
+
 void Preprocessor::HandleDefine(std::string_view args, SourceLocation location) {
-  std::size_t i = 0;
-  while (i < args.size() && IsWhitespace(args[i])) {
-    ++i;
-  }
-  const std::size_t start = i;
-  while (i < args.size() && IsDirectiveNameChar(args[i])) {
-    ++i;
-  }
-  const std::string_view name = args.substr(start, i - start);
+  std::size_t end = 0;
+  const std::string_view name = ReadIdentifier(args, &end);
   if (name.empty()) {
-    Diagnose(kIdUnknownDirective, location, "missing directive name");
+    DiagnoseMalformed("#define", location);
     return;
   }
 
   // Macro-like #define is out of scope (D36): diagnose and define nothing.
-  std::size_t j = i;
+  std::size_t j = end;
   while (j < args.size() && IsWhitespace(args[j])) {
     ++j;
   }
@@ -233,33 +243,24 @@ void Preprocessor::HandleDefine(std::string_view args, SourceLocation location) 
     return;
   }
 
-  // Trailing garbage after a flag name is an error.
-  const std::string_view trailing = args.substr(i);
-  for (char c : trailing) {
-    if (!IsWhitespace(c)) {
-      Diagnose(kIdUnknownDirective, location, "malformed #define");
-      return;
-    }
+  // Trailing garbage after a flag name is an error (D38).
+  if (!AllWhitespace(args, end)) {
+    DiagnoseMalformed("#define", location);
+    return;
   }
 
-  if (std::find(flags_.begin(), flags_.end(), std::string(name)) == flags_.end()) {
-    flags_.push_back(std::string(name));
+  const std::string flag(name);
+  if (std::find(flags_.begin(), flags_.end(), flag) == flags_.end()) {
+    flags_.push_back(flag);
     std::sort(flags_.begin(), flags_.end());
   }
 }
 
 void Preprocessor::HandleUndef(std::string_view args, SourceLocation location) {
-  std::size_t i = 0;
-  while (i < args.size() && IsWhitespace(args[i])) {
-    ++i;
-  }
-  const std::size_t start = i;
-  while (i < args.size() && IsDirectiveNameChar(args[i])) {
-    ++i;
-  }
-  const std::string_view name = args.substr(start, i - start);
-  if (name.empty()) {
-    Diagnose(kIdUnknownDirective, location, "missing directive name");
+  std::size_t end = 0;
+  const std::string_view name = ReadIdentifier(args, &end);
+  if (name.empty() || !AllWhitespace(args, end)) {
+    DiagnoseMalformed("#undef", location);
     return;
   }
 
@@ -275,16 +276,19 @@ void Preprocessor::HandleConditional(std::string_view keyword,
                                      SourceLocation location) {
   if (keyword == "endif") {
     if (conditionals_.empty()) {
-      Diagnose(kIdUnbalancedEndif, location, "#endif without a matching conditional");
+      Diagnose(kIdUnbalancedEndif, location,
+               "#endif without a matching conditional");
       return;
     }
+    taking_ = conditionals_.back().parent_taking;
     conditionals_.pop_back();
     return;
   }
 
   if (keyword == "else") {
     if (conditionals_.empty()) {
-      Diagnose(kIdUnbalancedElse, location, "#else without a matching conditional");
+      Diagnose(kIdUnbalancedElse, location,
+               "#else without a matching conditional");
       return;
     }
     Conditional& c = conditionals_.back();
@@ -293,49 +297,41 @@ void Preprocessor::HandleConditional(std::string_view keyword,
       return;
     }
     c.seen_else = true;
-    c.taking = !c.taking;
-    if (c.taking) {
-      c.any_taking = true;
-    }
+    taking_ = c.parent_taking && !c.test;
     return;
   }
 
   // ifdef / ifndef
-  std::size_t i = 0;
-  while (i < args.size() && IsWhitespace(args[i])) {
-    ++i;
-  }
-  const std::size_t start = i;
-  while (i < args.size() && IsDirectiveNameChar(args[i])) {
-    ++i;
-  }
-  const std::string_view name = args.substr(start, i - start);
-  if (name.empty()) {
-    Diagnose(kIdUnknownDirective, location, "missing name after #ifdef");
+  std::size_t end = 0;
+  const std::string_view name = ReadIdentifier(args, &end);
+  if (name.empty() || !AllWhitespace(args, end)) {
+    DiagnoseMalformed(keyword, location);
     return;
   }
 
-  const bool defined = IsDefined(name);
-  const bool test = (keyword == "ifdef") ? defined : !defined;
+  const bool test = (keyword == "ifdef") ? IsDefined(name) : !IsDefined(name);
 
   Conditional c;
   c.open = location;
-  c.taking = test;
-  c.any_taking = test;
+  c.parent_taking = taking_;
+  c.test = test;
   c.seen_else = false;
   conditionals_.push_back(c);
+  taking_ = taking_ && test;
 }
 
 void Preprocessor::HandleUnknownDirective(std::string_view name,
                                           SourceLocation location) {
   if (Taking()) {
     Diagnose(kIdUnknownDirective, location,
-             std::string("unsupported preprocessor directive '#") + std::string(name) + "'");
+             std::string("unsupported preprocessor directive '#") +
+                 std::string(name) + "'");
   }
 }
 
 bool Preprocessor::IsDefined(std::string_view name) const {
-  return std::find(flags_.begin(), flags_.end(), std::string(name)) != flags_.end();
+  return std::find(flags_.begin(), flags_.end(), std::string(name)) !=
+         flags_.end();
 }
 
 std::string Preprocessor::DirectoryOf(std::string_view path) {

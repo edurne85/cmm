@@ -1,15 +1,6 @@
-#define FIRST_CONDITION
-#define NOT_SECOND_CONDITION
-#ifdef FIRST_CONDITION
-#ifdef SECOND_CONDITION
-// body both conditions
-#else
-// body first condition only
-#endif
-#else
-#ifdef SECOND_CONDITION
-// body second condition only
-#else
-// body neither condition
+#define OUTER
+#ifdef OUTER
+#ifdef MISSING
+int leaked();
 #endif
 #endif

@@ -1,0 +1,1 @@
+tests/pre/include-angle-I/input.c--:1:1: error E0015: cannot open include file 'flag.c--'

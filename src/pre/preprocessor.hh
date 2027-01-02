@@ -22,7 +22,8 @@ constexpr int kMaxIncludeDepth = 200;
 
 class Preprocessor {
  public:
-  Preprocessor(const SourceManager& sources, DiagnosticEngine& diagnostics,
+  // Non-const: registering an #include target mutates the SourceManager (D37).
+  Preprocessor(SourceManager& sources, DiagnosticEngine& diagnostics,
                std::vector<std::string> include_paths);
 
   // Processes one translation unit rooted at `path`. The returned stream ends
@@ -31,9 +32,10 @@ class Preprocessor {
 
  private:
   struct Conditional {
-    SourceLocation open;  // location of the #ifdef/#ifndef that opened it
-    bool taking;          // is the current branch being compiled?
-    bool seen_else;       // has an #else been consumed for this conditional?
+    SourceLocation open;   // location of the #ifdef/#ifndef that opened it
+    bool parent_taking;    // value of taking_ when this group was opened
+    bool test;             // this group's own condition, before #else
+    bool seen_else;        // has an #else been consumed?
   };
 
   void ProcessUnit(FileId file, bool is_top_level);
@@ -50,24 +52,22 @@ class Preprocessor {
   void DiagnoseMalformed(std::string_view what, SourceLocation location);
 
   bool IsDefined(std::string_view name) const;
-  bool Taking() const {
-    return conditionals_.empty() || conditionals_.back().taking;
-  }
+  bool Taking() const { return taking_; }
 
   static std::string DirectoryOf(std::string_view path);
   static std::string JoinPath(std::string_view dir, std::string_view name);
-  // Not const: resolving an include registers the file with the SourceManager.
   FileId ResolveInclude(std::string_view name, bool quoted,
                         SourceLocation location);
 
   void Diagnose(const char* id, SourceLocation location, std::string message);
 
-  const SourceManager& sources_;
+  SourceManager& sources_;
   DiagnosticEngine& diagnostics_;
   std::vector<std::string> include_paths_;
   std::vector<std::string> flags_;  // defined flag names, kept sorted
   std::vector<Conditional> conditionals_;
   std::vector<Token> output_;
+  bool taking_ = true;  // AND of all enclosing groups
   int include_depth_ = 0;
 };
 
