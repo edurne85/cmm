@@ -1,0 +1,28 @@
+src/pre/preprocessor.cc: In member function ‘std::vector<cc::Token> cc::Preprocessor::ProcessFile(const std::string&)’:
+src/pre/preprocessor.cc:38:39: error: passing ‘const cc::SourceManager’ as ‘this’ argument discards qualifiers [-fpermissive]
+   38 |   const FileId file = sources_.AddFile(path);
+      |                       ~~~~~~~~~~~~~~~~^~~~~~
+In file included from src/lex/token.hh:9,
+                 from src/lex/lexer.hh:9,
+                 from src/pre/preprocessor.hh:12,
+                 from src/pre/preprocessor.cc:2:
+src/support/source_manager.hh:30:10: note:   in call to ‘cc::FileId cc::SourceManager::AddFile(const std::string&)’
+   30 |   FileId AddFile(const std::string& path);
+      |          ^~~~~~~
+src/pre/preprocessor.cc: In member function ‘void cc::Preprocessor::HandleConditional(std::string_view, std::string_view, cc::SourceLocation)’:
+src/pre/preprocessor.cc:298:9: error: ‘struct cc::Preprocessor::Conditional’ has no member named ‘any_taking’; did you mean ‘taking’?
+  298 |       c.any_taking = true;
+      |         ^~~~~~~~~~
+      |         taking
+src/pre/preprocessor.cc:324:5: error: ‘struct cc::Preprocessor::Conditional’ has no member named ‘any_taking’; did you mean ‘taking’?
+  324 |   c.any_taking = test;
+      |     ^~~~~~~~~~
+      |     taking
+src/pre/preprocessor.cc: In member function ‘cc::FileId cc::Preprocessor::ResolveInclude(std::string_view, bool, cc::SourceLocation)’:
+src/pre/preprocessor.cc:372:41: error: passing ‘const cc::SourceManager’ as ‘this’ argument discards qualifiers [-fpermissive]
+  372 |     const FileId file = sources_.AddFile(candidate);
+      |                         ~~~~~~~~~~~~~~~~^~~~~~~~~~~
+src/support/source_manager.hh:30:10: note:   in call to ‘cc::FileId cc::SourceManager::AddFile(const std::string&)’
+   30 |   FileId AddFile(const std::string& path);
+      |          ^~~~~~~
+make: *** [Makefile:68: build/pre/preprocessor.o] Error 1
