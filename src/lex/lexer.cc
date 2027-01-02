@@ -107,6 +107,7 @@ bool Lexer::Next(Token* out) {
     }
 
     const std::size_t before = pos_;
+    const std::size_t count = tokens_.size();
     ScanToken();
     if (pos_ == before) {
       Diagnose(kIdUnexpectedCharacter, Location(pos_), "unexpected character");
@@ -114,6 +115,7 @@ bool Lexer::Next(Token* out) {
       continue;
     }
 
+    if (tokens_.size() == count) { continue; }
     *out = std::move(tokens_.back());
     tokens_.pop_back();
     return true;
