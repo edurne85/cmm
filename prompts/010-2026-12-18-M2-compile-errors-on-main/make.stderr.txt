@@ -1,0 +1,16 @@
+src/main.cc: In function ‘int {anonymous}::run(int, char**)’:
+src/main.cc:120:9: error: ‘include_paths’ was not declared in this scope
+  120 |         include_paths.push_back(arg.substr(2));
+      |         ^~~~~~~~~~~~~
+src/main.cc:122:9: error: ‘include_paths’ was not declared in this scope
+  122 |         include_paths.push_back(argv[i]);
+      |         ^~~~~~~~~~~~~
+src/main.cc:152:37: error: ‘include_paths’ was not declared in this scope
+  152 |     return dumpTokensForAll(inputs, include_paths);
+      |                                     ^~~~~~~~~~~~~
+src/main.cc: At global scope:
+src/main.cc:86:5: error: ‘int {anonymous}::dumpTokensForAll(const std::vector<std::__cxx11::basic_string<char> >&, const std::vector<std::__cxx11::basic_string<char> >&)’ defined but not used [-Werror=unused-function]
+   86 | int dumpTokensForAll(const std::vector<std::string>& inputs,
+      |     ^~~~~~~~~~~~~~~~
+cc1plus: all warnings being treated as errors
+make: *** [Makefile:68: build/main.o] Error 1
